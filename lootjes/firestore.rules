@@ -1,5 +1,5 @@
 rules_version = '2';
-// Beveiligingsregels voor De Familie Leguit Lootjestrekmachine.
+// Beveiligingsregels voor De Familie Leguit Lootjestrekmachine (/lootjes) en De Familie Post Lootjestrekmachine (/postlootjes).
 // Staat ingesteld in Firebase > Firestore Database > Regels (project leguit-lootjes).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -64,6 +64,35 @@ service cloud.firestore {
     match /geclaimd/{id} {
       allow read: if true;
       allow write: if isPersoon(id)
+        && request.resource.data.keys().hasOnly(['claims'])
+        && request.resource.data.claims.size() <= 60;
+    }
+
+    // ================= Familie Post (maartenpost.com/postlootjes) =================
+    function isPostPersoon(id) {
+      return id in ['anouk','bauke','bob','beppie','maarten','willemijn'];
+    }
+    function postKlaar(id) {
+      return get(/databases/$(database)/documents/post_lijstjes/$(id)).data.items.size() >= 3;
+    }
+    function postIedereenKlaar() {
+      return postKlaar('anouk') && postKlaar('bauke') && postKlaar('bob')
+        && postKlaar('beppie') && postKlaar('maarten') && postKlaar('willemijn');
+    }
+    match /post_deelnemers/{id} {
+      allow read: if true;
+      allow create: if isPostPersoon(id) && geldigLootje() && postIedereenKlaar();
+      allow delete: if isOrganisator();
+    }
+    match /post_lijstjes/{id} {
+      allow read: if true;
+      allow write: if isPostPersoon(id)
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list && request.resource.data.items.size() <= 60;
+    }
+    match /post_geclaimd/{id} {
+      allow read: if true;
+      allow write: if isPostPersoon(id)
         && request.resource.data.keys().hasOnly(['claims'])
         && request.resource.data.claims.size() <= 60;
     }
