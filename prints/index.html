@@ -267,11 +267,12 @@ function frameHTML(it,frame,{pad="7%",big=false}={}){return `<div class="fr" sty
 /* frame sized in real cm inside a scene */
 function placeInScene(sceneEl,it,size,frame,sceneKey){
   const sc=SCENES[sceneKey], W=sceneEl.clientWidth, H=sceneEl.clientHeight;
-  const ppc = W/WALL_CM; // px per cm (scene drawn ~230 cm wide)
   // svg uses slice: compute y scale of furniture top
   const scale=Math.max(W/1600,H/1200), offY=(H-1200*scale)/2;
   const topPx = sc.top*scale+offY;
   const [a,b]=SIZE_CM[size], portrait=it[3]<1, Wc=portrait?a:b, Hc=portrait?b:a;
+  // px per cm (scene drawn ~230 cm wide); zoom out a little if a tall frame would not fit above the furniture
+  const ppc = Math.min(W/WALL_CM, (topPx-H*.05)/(Hc+12));
   const bcm=2.2, mat = size==="30x40"?4:size==="50x70"?6:8;
   const iw=Wc-2*bcm-2*mat, ih=Hc-2*bcm-2*mat; let w=iw,h=w/it[3]; if(h>ih){h=ih;w=h*it[3];}
   const padV=((Hc-2*bcm-h)/2)*ppc, padH=((Wc-2*bcm-w)/2)*ppc;
