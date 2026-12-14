@@ -501,7 +501,7 @@ $("#facts").innerHTML=[[CR.length,"Shows since 2007"],[nDir,"As director"],["Adv
 $("#facts4").innerHTML=`<div><b class="num">2007</b><span>First credit, 6 Pack for MTV</span></div><div><b class="num">${CR.length}</b><span>Productions in film and television</span></div><div><b class="num">${nDir}</b><span>As director</span></div><div><b class="num">${new Set(CR.map(c=>c.net.split(" / ")[0])).size}</b><span>Channels and platforms</span></div>`;
 
 /* Project lists in the villa layout */
-const SHOWN=k=>k==="television"||k==="streaming"?8:5;
+const SHOWN=k=>5;
 document.querySelectorAll("[data-intro]").forEach(el=>el.textContent=CATS[el.dataset.intro].intro);
 document.querySelectorAll("[data-count]").forEach(el=>{const k=el.dataset.count,n=k==="snapshots"?SN.length:P.filter(p=>p.c===k).length;el.textContent=n+(k==="snapshots"?" images":n===1?" project":" projects")});
 document.querySelectorAll("[data-list]").forEach(el=>{const k=el.dataset.list;el.innerHTML=P.filter(p=>p.c===k).map((p,i)=>{const n=P.indexOf(p);
