@@ -56,11 +56,16 @@ nav.top a:hover,nav.top a.on{background-size:calc(100% - .2em) 1.5px}
 @media (max-width:900px){.cathead{grid-template-columns:1fr}.catintro{grid-column:1}}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,2.2vw,32px) 12px}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:700px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){.grid{grid-template-columns:1fr 1fr}.card .meta{font-size:14px;flex-direction:column;gap:2px}}
+.grid{align-items:start}
+.card .ph{width:100%}
 .card{background:none;border:0;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px}
-.card .ph{aspect-ratio:4/5;background:rgba(0,0,0,.12);display:grid;place-items:center;overflow:hidden;padding:12%;transition:background-color .3s}
-.card:hover .ph{background:rgba(0,0,0,.2)}
-.card .ph img{max-height:100%;width:auto;object-fit:contain;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.card .ph{aspect-ratio:4/5;background:#e7e1d6;display:grid;place-items:center;overflow:hidden;padding:11%;position:relative;transition:background-color .3s}
+.card .ph::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 40% 15%,rgba(255,255,255,.35),transparent 65%);pointer-events:none}
+.card:hover .ph{background:#ded7ca}
+.card .fr{position:relative;max-width:100%;max-height:100%;border:clamp(5px,.55vw,9px) solid var(--fc,#1d1d1d);background:#f7f5f0;padding:13%;box-shadow:0 14px 26px rgba(0,0,0,.26),0 2px 5px rgba(0,0,0,.18),inset 0 2px 5px rgba(0,0,0,.14);transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.card .fr img{display:block;width:100%;height:auto}
+.card:hover .fr{transform:scale(1.03)}
 .card:hover .ph img{transform:scale(1.03)}
 .card .meta{display:flex;justify-content:space-between;gap:12px;border-top:1px solid currentColor;padding-top:8px}
 .card .meta span:last-child{opacity:.75;white-space:nowrap}
@@ -165,6 +170,7 @@ const ITEMS = [["01-red-porsche","Red Porsche","fukushima",0.667,["30x40","50x70
 const FRAMES = {black:{n:"Black",c:"#1d1d1d"},oak:{n:"Natural oak",c:"#b48c62"},white:{n:"White",c:"#efede8"}};
 const WALLS = ["#e9e3d8","#d6d6d1","#c4cdbf","#4a4d49"];
 const SIZE_CM = {"30x40":[30,40],"50x70":[50,70],"70x100":[70,100]};
+const CARDFRAME = {fukushima:"#1d1d1d",nikko:"#1d1d1d",capetown:"#b48c62",jordan:"#b48c62",elsewhere:"#efede8"};
 const order = ["fukushima","capetown","jordan","nikko","elsewhere"];
 const $ = s=>document.querySelector(s);
 const esc = s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -175,7 +181,7 @@ $("#series").innerHTML = order.map((k,ix)=>{
   return `<section class="${cls}" id="${k}"><div class="wrap">
     <div class="cathead"><div class="catbar"><span>${esc(s.bar)}</span><span>${list.length} prints</span></div>
     <h2 class="mid">${esc(s.t)}</h2><p class="catintro lead">${esc(s.i)}</p></div>
-    <div class="grid">${list.map(it=>`<button class="card" data-id="${it[0]}" type="button"><div class="ph"><img loading="lazy" src="img/${it[0]}-s.jpg" alt="${esc(it[1])}"></div><div class="meta"><span>${esc(it[1])}</span><span>from ${from(it)}</span></div></button>`).join("")}</div>
+    <div class="grid">${list.map(it=>`<button class="card" data-id="${it[0]}" type="button"><div class="ph"><div class="fr" style="--fc:${CARDFRAME[it[2]]};width:${it[3]>=1?"100%":(it[3]*100/0.8*1.0).toFixed(1)+"%"}"><img loading="lazy" src="img/${it[0]}-s.jpg" alt="${esc(it[1])}"></div></div><div class="meta"><span>${esc(it[1])}</span><span>from ${from(it)}</span></div></button>`).join("")}</div>
   </div></section>`;}).join("");
 
 let cur=null, st={size:null,frame:"black",wall:0}, sheet=null;
